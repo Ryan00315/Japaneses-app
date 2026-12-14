@@ -1546,7 +1546,7 @@
                     globalAudio.onerror = null;
                     window.currentAudioResolve = null;
         
-                    setTimeout(resolve, 300);
+                    setTimeout(resolve, 1000);
                 };
         
                 // 停止閱讀時，讓等待中的 Promise 也能結束
@@ -1565,7 +1565,7 @@
                     `https://translate.google.com/translate_tts?ie=UTF-8&tl=${languageCode}&client=tw-ob&r=0.8&q=${encodeURIComponent(text)}`;
         
                 globalAudio.load();
-        
+                globalAudio.playbackRate = rate;
                 globalAudio.play().catch(() => {
                     window.fallbackToNativeSpeech(text, lang, rate, done);
                 });
@@ -1703,9 +1703,9 @@
                     await window.speakWithPromise(v.word, 'ja-JP', 0.45);
                     if (window.readState === 'stopped') break;
                 
-                    // 每次重複之間停頓 500ms
+                    // 每次重複之間停頓 1500ms
                     if (n < window.readRepeatCount - 1) {
-                        await window.delay(500);
+                        await window.delay(1500);
                     }
                 }
                 
