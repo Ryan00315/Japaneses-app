@@ -1566,7 +1566,8 @@
         
                 globalAudio.load();
                 globalAudio.playbackRate = rate;
-                globalAudio.play().catch(() => {
+                globalAudio.play().catch((err) => {
+                    window.showToast("整批播放錯誤：" + err.name + " - " + err.message);
                     window.fallbackToNativeSpeech(text, lang, rate, done);
                 });
             });
