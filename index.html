@@ -1554,9 +1554,7 @@
         
                 globalAudio.onended = done;
         
-                globalAudio.onerror = () => {
-                    window.fallbackToNativeSpeech(text, lang, rate, done);
-                };
+                globalAudio.onerror = null;
         
                 // 依照語言選擇日文或繁體中文
                 const languageCode = lang.startsWith('zh') ? 'zh-TW' : 'ja';
