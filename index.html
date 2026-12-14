@@ -1564,8 +1564,7 @@
         
                 globalAudio.load();
                 globalAudio.playbackRate = rate;
-                globalAudio.play().catch((err) => {
-                    window.showToast("整批播放錯誤：" + err.name + " - " + err.message);
+                globalAudio.play().catch(() => {
                     window.fallbackToNativeSpeech(text, lang, rate, done);
                 });
             });
@@ -1726,12 +1725,7 @@
                 
                 if (window.readState === 'stopped') break;
                 
-                // 🛡️ 額外保障：日文唸完後強制多停頓 500ms，確保字尾不會被吃掉
-                await window.delay(500);
-                while (window.readState === 'paused') await window.delay(200);
-                if (window.readState === 'stopped') break;
-                
-                // 2. 嚴格要求的 1 秒 (1000ms) 靜默停頓，再念中文
+                // 日文唸完後停頓 1000ms，再念中文
                 await window.delay(1000);
                 while (window.readState === 'paused') await window.delay(200);
                 if (window.readState === 'stopped') break;
