@@ -1636,7 +1636,9 @@
                 btn.innerText = "⏸ 暫停";
                 btn.classList.replace('bg-sky-500', 'bg-rose-500'); 
             }
-            try { if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen'); } catch (err) {}
+            if ('wakeLock' in navigator) {
+                navigator.wakeLock.request('screen').then(lock => { wakeLock = lock; }).catch(() => {});
+            }
         };
 
         window.stopReading = () => {
