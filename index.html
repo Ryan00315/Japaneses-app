@@ -1577,23 +1577,37 @@
         let readClickTimer = null;    
 
         window.toggleReadList = () => {
-            if (readClickTimer === null) {
-                readClickTimer = setTimeout(() => {
-                    readClickTimer = null;
-                    if (window.readState === 'stopped') {
-                        window.startReading();
-                    } else if (window.readState === 'playing') {
-                        window.pauseReading();
-                    } else if (window.readState === 'paused') {
-                        window.resumeReading();
-                    }
-                }, 250);
-            } else {
+            if (readClickTimer !== null) {
                 clearTimeout(readClickTimer);
                 readClickTimer = null;
+        
                 if (window.readState !== 'stopped') {
                     window.stopReading();
                 }
+                return;
+            }
+        
+            if (window.readState === 'stopped') {
+                // 直接在點擊事件中啟動，避免延遲造成音訊播放受限
+                window.startReading();
+        
+                // 保留雙擊停止功能
+                readClickTimer = setTimeout(() => {
+                    readClickTimer = null;
+                }, 250);
+        
+            } else if (window.readState === 'playing') {
+                readClickTimer = setTimeout(() => {
+                    readClickTimer = null;
+                    window.pauseReading();
+                }, 250);
+        
+            } else if (window.readState === 'paused') {
+                window.resumeReading();
+        
+                readClickTimer = setTimeout(() => {
+                    readClickTimer = null;
+                }, 250);
             }
         };
 
