@@ -145,6 +145,9 @@
                 <button id="read-all-btn" onclick="window.toggleReadList()" class="ml-2 text-[9px] bg-yellow-400 text-white px-2 py-0.5 rounded-md font-bold shadow-sm shrink-0 transition-all">
                     🔈 閱讀
                 </button>
+                <button id="read-repeat-btn" onclick="window.toggleReadRepeatMode()" class="text-[9px] bg-indigo-500 text-white px-2 py-1 rounded-md font-bold shadow-sm shrink-0">
+                    🔊 念1次
+                </button>
             </div>
 
             <div class="flex items-center justify-between gap-1">
@@ -1643,7 +1646,25 @@
         };
 
         let wakeLock = null;
-
+        
+        // 日文單字預設唸 1 次
+        window.readRepeatCount = 1;
+        
+        // 切換日文唸誦次數
+        window.toggleReadRepeatMode = () => {
+            window.readRepeatCount = window.readRepeatCount === 1 ? 3 : 1;
+        
+            const btn = document.getElementById('read-repeat-btn');
+            if (btn) {
+                btn.innerText = window.readRepeatCount === 1 ? '🔊 念1次' : '🔁 念3次';
+            }
+        
+            window.showToast(
+                window.readRepeatCount === 1
+                    ? '已切換：每個單字念1次'
+                    : '已切換：每個單字念3次'
+            );
+        };
         window.startReading = async () => {
             if (!window.currentFilteredVocabs || window.currentFilteredVocabs.length === 0) {
                 window.showToast("目前沒有單字可以閱讀");
@@ -1674,7 +1695,20 @@
                 }
                 
                 // 1. 唸日文單字（將語速降到 0.45，確保非常慢且清晰）
-                await window.speakWithPromise(v.word, 'ja-JP', 0.45);
+                // 依照設定唸日文 1 次或 3 次
+                for (let n = 0; n < window.readRepeatCount; n++) {
+                    while (window.readState === 'paused') await window.delay(200);
+                    if (window.readState === 'stopped') break;
+                
+                    await window.speakWithPromise(v.word, 'ja-JP', 0.45);
+                    if (window.readState === 'stopped') break;
+                
+                    // 每次重複之間停頓 500ms
+                    if (n < window.readRepeatCount - 1) {
+                        await window.delay(500);
+                    }
+                }
+                
                 if (window.readState === 'stopped') break;
                 
                 // 🛡️ 額外保障：日文唸完後強制多停頓 500ms，確保字尾不會被吃掉
