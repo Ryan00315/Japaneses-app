@@ -1538,6 +1538,7 @@
                 globalAudio.load();
                 
                 globalAudio.src = `https://translate.google.com/translate_tts?ie=UTF-8&tl=ja&client=tw-ob&r=0.8&q=${encodeURIComponent(t)}`;
+                window.showToast("音訊網址已設定：" + globalAudio.src.substring(0, 80));
                 globalAudio.load();
                                 
                 globalAudio.onloadeddata = () => {
