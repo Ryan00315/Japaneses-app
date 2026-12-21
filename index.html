@@ -1523,10 +1523,18 @@
             
             if (navigator.onLine) {
                 globalAudio.src = `https://translate.google.com/translate_tts?ie=UTF-8&tl=ja&client=tw-ob&r=0.8&q=${encodeURIComponent(t)}`;
-                globalAudio.load(); 
+                globalAudio.load();
+                
+                globalAudio.onloadeddata = () => {
+                    window.showToast("音訊已載入，準備播放");
+                };
+                
+                globalAudio.onerror = () => {
+                    window.showToast("載入錯誤：" + globalAudio.error?.code);
+                };
                 
                 globalAudio.play().catch(e => {
-                    window.showToast("音訊錯誤：" + e.name + " / " + e.message);
+                    window.showToast("播放錯誤：" + e.name + " / " + e.message);
                     window.fallbackToNativeSpeech(t, 'ja-JP', 0.6);
                 });
             } else {
