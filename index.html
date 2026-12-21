@@ -1533,8 +1533,10 @@
             const url = `https://translate.google.com/translate_tts?ie=UTF-8&tl=ja&client=tw-ob&r=0.8&q=${encodeURIComponent(t)}`;
             alert(url);
         
-            const testAudio = new Audio();
+            const testAudio = document.getElementById('carplay-player');
+            testAudio.pause();
             testAudio.src = url;
+            testAudio.load();
         
             testAudio.oncanplay = () => {
                 console.log("✅ TTS 音訊已載入");
