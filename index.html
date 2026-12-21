@@ -1532,17 +1532,17 @@
         
             const url = "https://translate.google.com/translate_tts?ie=UTF-8&tl=ja&client=tw-ob&r=0.8&q=こんにちは";
         
-            const testAudio = new Audio(url);
-            window.showToast("MP3 支援：" + testAudio.canPlayType("audio/mpeg"));
-        
-            testAudio.onerror = () => {
+            fetch(url)
+            .then(response => {
                 window.showToast(
-                    "錯誤碼：" + testAudio.error?.code +
-                    "｜網址：" + testAudio.currentSrc.substring(0, 100) +
-                    "｜狀態：" + testAudio.networkState +
-                    "｜媒體：" + testAudio.readyState
+                    "HTTP：" + response.status +
+                    "｜類型：" + response.headers.get("content-type") +
+                    "｜網址：" + response.url.substring(0, 80)
                 );
-            };
+            })
+            .catch(error => {
+                window.showToast("Fetch 失敗：" + error.name + " / " + error.message);
+            });
         
             testAudio.play().catch(e => {
                 window.showToast("新播放器播放失敗：" + e.name + " / " + e.message);
