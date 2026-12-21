@@ -1533,12 +1533,18 @@
             const url = `https://translate.google.com/translate_tts?ie=UTF-8&tl=ja&client=tw-ob&r=0.8&q=${encodeURIComponent(t)}`;
         
             const testAudio = document.getElementById('carplay-player');
+        
             testAudio.pause();
-            testAudio.src = url;
-            testAudio.load();
+            testAudio.oncanplay = null;
+            testAudio.onerror = null;
         
             testAudio.oncanplay = () => {
-                console.log("✅ TTS 音訊已載入");
+                console.log("✅ TTS 音訊已載入，準備播放");
+        
+                testAudio.play().catch(e => {
+                    console.log("❌ 播放失敗：", e.name, e.message);
+                    window.showToast("播放失敗：" + e.name);
+                });
             };
         
             testAudio.onerror = () => {
@@ -1546,15 +1552,13 @@
                     `錯誤碼：${testAudio.error?.code}` +
                     `｜狀態：${testAudio.networkState}` +
                     `｜媒體：${testAudio.readyState}`;
-            
-                console.log("❌ TTS 播放失敗：", msg);
+        
+                console.log("❌ TTS 載入失敗：", msg);
                 window.showToast(msg);
             };
         
-            testAudio.play().catch(e => {
-                console.log("❌ 播放被拒絕：", e);
-                window.showToast("❌ 播放被瀏覽器阻擋");
-            });
+            testAudio.src = url;
+            testAudio.load();
         };
         // 使用 HTML Audio 播放整批閱讀，讓日文與中文共用同一個音訊通道
         window.currentAudioResolve = null;
