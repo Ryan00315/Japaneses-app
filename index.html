@@ -1531,7 +1531,7 @@
             if (!t) return;
         
             const url = `https://translate.google.com/translate_tts?ie=UTF-8&tl=ja&client=tw-ob&r=0.8&q=${encodeURIComponent(t)}`;
-            window.showToast(url);
+            alert(url);
         
             const testAudio = new Audio();
             testAudio.src = url;
