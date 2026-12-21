@@ -1529,6 +1529,8 @@
 
         window.speakAction = (t) => {
             if (!t) return;
+            window.showToast("測試版本已執行");
+return;
             globalAudio.pause();
             globalAudio.currentTime = 0; 
             
@@ -1546,7 +1548,12 @@
                 };
                 
                 globalAudio.onerror = () => {
-                    window.showToast("載入錯誤：" + globalAudio.error?.code);
+                    window.showToast(
+                        "錯誤碼：" + globalAudio.error?.code +
+                        "｜網址：" + globalAudio.currentSrc.substring(0, 100) +
+                        "｜狀態：" + globalAudio.networkState +
+                        "｜媒體：" + globalAudio.readyState
+                    );
                 };
                 
                 globalAudio.play().catch(e => {
