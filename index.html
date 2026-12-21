@@ -1530,20 +1530,29 @@
         window.speakAction = (t) => {
             if (!t) return;
         
-            const url = "https://translate.google.com/translate_tts?ie=UTF-8&tl=ja&client=tw-ob&r=0.8&q=こんにちは";
+            const url = `https://translate.google.com/translate_tts?ie=UTF-8&tl=ja&client=tw-ob&r=0.8&q=${encodeURIComponent(t)}`;
         
-            if ('serviceWorker' in navigator) {
-                const controller = navigator.serviceWorker.controller;
-            
-                window.showToast(
-                    controller
-                        ? "目前頁面受 Service Worker 控制"
-                        : "目前頁面沒有 Service Worker 控制"
-                );
-            } else {
-                window.showToast("瀏覽器不支援 Service Worker");
-            }
+            const testAudio = new Audio();
+            testAudio.src = url;
+        
+            testAudio.oncanplay = () => {
+                console.log("✅ TTS 音訊已載入");
             };
+        
+            testAudio.onerror = (e) => {
+                console.log("❌ TTS 播放失敗", {
+                    error: testAudio.error?.code,
+                    networkState: testAudio.networkState,
+                    readyState: testAudio.readyState
+                });
+                window.showToast("❌ TTS 音訊載入失敗");
+            };
+        
+            testAudio.play().catch(e => {
+                console.log("❌ 播放被拒絕：", e);
+                window.showToast("❌ 播放被瀏覽器阻擋");
+            });
+        };
         // 使用 HTML Audio 播放整批閱讀，讓日文與中文共用同一個音訊通道
         window.currentAudioResolve = null;
         
