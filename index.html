@@ -1529,8 +1529,7 @@
 
         window.speakAction = (t) => {
             if (!t) return;
-            window.showToast("測試版本已執行");
-return;
+
             globalAudio.pause();
             globalAudio.currentTime = 0; 
             
@@ -1540,6 +1539,7 @@ return;
                 globalAudio.load();
                 
                 globalAudio.src = "https://translate.google.com/translate_tts?ie=UTF-8&tl=ja&client=tw-ob&r=0.8&q=こんにちは";
+                window.showToast("目前音訊：" + globalAudio.src.slice(-30));
                 window.showToast("音訊網址已設定：" + globalAudio.src.substring(0, 80));
                 globalAudio.load();
                                 
