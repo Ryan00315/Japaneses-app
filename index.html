@@ -581,18 +581,29 @@
             }
         };
 
-        window.autoTranslate = async () => {
+                window.autoTranslate = async () => {
             if (window.isTranslating) { window.showToast("🤖 AI 還在翻譯中..."); return; }
             const wordField = document.getElementById("word");
             const inputVal = wordField ? wordField.value.trim() : "";
             if (!inputVal) { alert("請輸入單字"); return; }
-            
+
             const readingEl = document.getElementById("reading");
             const meaningEl = document.getElementById("meaning");
+            const exampleEl = document.getElementById("example-input");
             const transBtn = document.getElementById("translate-btn-action");
+            const inputKanji = readingEl ? readingEl.value.trim() : "";
+            const inputMeaning = meaningEl ? meaningEl.value.trim() : "";
             const hasKanji = (text) => /[一-龯々]/.test(text || "");
             const now = Date.now();
-            
+
+            // 若同時有日文、漢字與中文意思，且使用者已手動改過意思要新例句，用三段式鍵避免撞舊快取
+            const cacheKey = inputKanji
+                ? (inputMeaning ? `${inputVal}__${inputKanji}__${inputMeaning}` : `${inputVal}__${inputKanji}`)
+                : inputVal;
+            const queryText = inputKanji
+                ? (inputMeaning ? `${inputVal}（漢字：${inputKanji}，意思：${inputMeaning}）` : `${inputVal}（漢字：${inputKanji}）`)
+                : inputVal;
+
             if (window.translateBlockedUntil && now < window.translateBlockedUntil) {
                 const sec = Math.ceil((window.translateBlockedUntil - now) / 1000);
                 window.showToast("🚫 配額冷卻中，請 " + sec + " 秒後再試");
@@ -603,39 +614,39 @@
                 window.showToast("⏳ 請 " + sec + " 秒後再翻譯");
                 return;
             }
-            if (window.translateCache[inputVal]) {
-                const cached = window.translateCache[inputVal];
-                if (readingEl) readingEl.value = cached.kanji || "";
-                if (meaningEl) {
+            if (window.translateCache[cacheKey]) {
+                const cached = window.translateCache[cacheKey];
+                if (readingEl && !inputKanji) readingEl.value = cached.kanji || "";
+                if (meaningEl && !inputMeaning) {
                     meaningEl.value = cached.chinese || "";
                     meaningEl.dispatchEvent(new Event("input", { bubbles: true }));
                 }
-                if (document.getElementById("example-input")) document.getElementById("example-input").value = cached.example || "";
+                if (exampleEl) exampleEl.value = cached.example || "";
                 window.showToast("⚡ 使用快取翻譯");
                 return;
             }
-            
+
             const today = new Date().toLocaleDateString("zh-TW");
             const usageKey = "translate_usage_" + today;
             let usage = parseInt(localStorage.getItem(usageKey) || "0", 10);
-            
+
             const DAILY_LIMIT = 2000;
             if (usage >= DAILY_LIMIT) { alert("🚫 今日翻譯已達上限（" + DAILY_LIMIT + "次）"); return; }
-            
+
             window.isTranslating = true;
             window.lastTranslateTime = now;
             if (transBtn) { transBtn.disabled = true; transBtn.innerText = "⏳ AI 思考中..."; }
-            
+
             try {
                 const response = await fetch("https://japaneses-app-1q3g.vercel.app/api/translate", {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ text: inputVal })
+                    body: JSON.stringify({ text: queryText })
                 });
-                
+
                 let data = {};
                 try { data = await response.json(); } catch (_) { data = {}; }
-                
+
                 if (!response.ok) {
                     const errText = String(data?.error || data?.message || "");
                     const retryMatch = errText.match(/retry in\s*([\d.]+)s/i);
@@ -650,26 +661,26 @@
                     }
                     throw new Error(errText || "翻譯失敗");
                 }
-                
-                const kanjiValue = data.kanji && hasKanji(data.kanji) ? data.kanji : "";
-                const chineseValue = data.chinese || "";
-                const exampleValue = data.example || ""; 
-                
+
+                const kanjiValue = inputKanji || (data.kanji && hasKanji(data.kanji) ? data.kanji : "");
+                const chineseValue = inputMeaning || data.chinese || "";
+                const exampleValue = data.example || "";
+
                 if (readingEl) readingEl.value = kanjiValue;
                 if (meaningEl) {
                     meaningEl.value = chineseValue;
                     meaningEl.dispatchEvent(new Event("input", { bubbles: true }));
                 }
-                if (document.getElementById("example-input")) document.getElementById("example-input").value = exampleValue;
-                
+                if (exampleEl) exampleEl.value = exampleValue;
+
                 usage += 1;
                 localStorage.setItem(usageKey, String(usage));
-                
-                window.translateCache[inputVal] = { kanji: kanjiValue, chinese: chineseValue, example: exampleValue, savedAt: Date.now() };
+
+                window.translateCache[cacheKey] = { kanji: kanjiValue, chinese: chineseValue, example: exampleValue, savedAt: Date.now() };
                 localStorage.setItem("translate_cache_v1", JSON.stringify(window.translateCache));
                 window.translateBlockedUntil = 0;
                 window.showToast("✨ AI 翻譯成功 (" + usage + "/" + DAILY_LIMIT + ")");
-                
+
             } catch (e) {
                 console.error("翻譯失敗：", e);
                 alert("翻譯失敗：" + (e.message || "未知錯誤"));
