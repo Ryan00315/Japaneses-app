@@ -587,7 +587,7 @@
             }
         };
 
-                window.autoTranslate = async (forceRefresh = false) => {
+        window.autoTranslate = async (forceRefresh = false) => {
             if (window.isTranslating) { window.showToast("🤖 AI 還在翻譯中..."); return; }
             const wordField = document.getElementById("word");
             const inputVal = wordField ? wordField.value.trim() : "";
@@ -620,7 +620,7 @@
                 window.showToast("⏳ 請 " + sec + " 秒後再翻譯");
                 return;
             }
-            if (window.translateCache[cacheKey]) {
+            if (!forceRefresh && window.translateCache[cacheKey]) {
                 const cached = window.translateCache[cacheKey];
                 if (readingEl && !inputKanji) readingEl.value = cached.kanji || "";
                 if (meaningEl && !inputMeaning) {
