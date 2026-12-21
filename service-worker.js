@@ -1,4 +1,4 @@
-const CACHE_NAME = 'jpnote-cache-v39'; 
+const CACHE_NAME = 'jpnote-cache-v40'; 
 
 // 📂 1. 只放本地絕對不會報錯的檔案，確保安裝 100% 成功！
 const coreUrls = [
@@ -41,6 +41,14 @@ self.addEventListener('activate', event => {
 // 【攔截請求階段】 (動態快取 CDN 資源)
 self.addEventListener('fetch', event => {
     const url = event.request.url;
+
+    // 🔊 Google TTS 音訊直接交給瀏覽器，不經過 Service Worker
+    if (
+        url.includes('translate.google.com/translate_tts') ||
+        url.includes('translate.googleusercontent.com')
+    ) {
+        return;
+    }
 
     // 🛑 排除資料庫與 API 連線，絕對不快取這些
     if (url.includes('firestore.googleapis.com') || url.includes('api/translate')) {
