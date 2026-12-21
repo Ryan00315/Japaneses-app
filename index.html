@@ -1526,7 +1526,7 @@
                 globalAudio.load(); 
                 
                 globalAudio.play().catch(e => {
-                    window.showToast("⚠️ 音響通道被阻擋，切換手機喇叭");
+                    window.showToast("音訊錯誤：" + e.name + " / " + e.message);
                     window.fallbackToNativeSpeech(t, 'ja-JP', 0.6);
                 });
             } else {
