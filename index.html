@@ -1539,13 +1539,14 @@
                 console.log("✅ TTS 音訊已載入");
             };
         
-            testAudio.onerror = (e) => {
-                console.log("❌ TTS 播放失敗", {
-                    error: testAudio.error?.code,
-                    networkState: testAudio.networkState,
-                    readyState: testAudio.readyState
-                });
-                window.showToast("❌ TTS 音訊載入失敗");
+            testAudio.onerror = () => {
+                const msg =
+                    `錯誤碼：${testAudio.error?.code}` +
+                    `｜狀態：${testAudio.networkState}` +
+                    `｜媒體：${testAudio.readyState}`;
+            
+                console.log("❌ TTS 播放失敗：", msg);
+                window.showToast(msg);
             };
         
             testAudio.play().catch(e => {
