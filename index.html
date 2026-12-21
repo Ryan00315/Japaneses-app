@@ -202,6 +202,12 @@
                 <button id="translate-btn-action" onclick="window.autoTranslate()" class="absolute right-2 top-2 w-auto h-10 px-3 rounded-xl border border-slate-200 font-bold text-[10px] text-slate-500 transition-all bg-white">
                     👉 翻譯
                 </button>
+                <button
+                    type="button"
+                    onclick="window.autoTranslate(true)"
+                    class="w-full mb-4 py-2 rounded-xl border border-indigo-200 bg-indigo-50 text-indigo-600 text-xs font-bold">
+                    🔄 重新翻譯（忽略快取）
+                </button>
             </div> <div class="mb-4 text-left">
                 <textarea id="example-input" rows="2" placeholder="AI 例句 (自動產生，可手動修改)" class="w-full bg-slate-50 p-3 rounded-2xl outline-none text-[13px] font-bold border focus:border-indigo-300 text-sky-500"></textarea>
             </div>
@@ -581,7 +587,7 @@
             }
         };
 
-                window.autoTranslate = async () => {
+                window.autoTranslate = async (forceRefresh = false) => {
             if (window.isTranslating) { window.showToast("🤖 AI 還在翻譯中..."); return; }
             const wordField = document.getElementById("word");
             const inputVal = wordField ? wordField.value.trim() : "";
@@ -609,7 +615,7 @@
                 window.showToast("🚫 配額冷卻中，請 " + sec + " 秒後再試");
                 return;
             }
-            if (now - window.lastTranslateTime < window.TRANSLATE_COOLDOWN) {
+            if (!forceRefresh && now - window.lastTranslateTime < window.TRANSLATE_COOLDOWN) {
                 const sec = Math.ceil((window.TRANSLATE_COOLDOWN - (now - window.lastTranslateTime)) / 1000);
                 window.showToast("⏳ 請 " + sec + " 秒後再翻譯");
                 return;
