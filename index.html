@@ -1522,9 +1522,13 @@
             globalAudio.currentTime = 0; 
             
             if (navigator.onLine) {
-                globalAudio.src = `https://translate.google.com/translate_tts?ie=UTF-8&tl=ja&client=tw-ob&r=0.8&q=${encodeURIComponent(t)}`;
+                globalAudio.pause();
+                globalAudio.removeAttribute('src');
                 globalAudio.load();
                 
+                globalAudio.src = `https://translate.google.com/translate_tts?ie=UTF-8&tl=ja&client=tw-ob&r=0.8&q=${encodeURIComponent(t)}`;
+                globalAudio.load();
+                                
                 globalAudio.onloadeddata = () => {
                     window.showToast("音訊已載入，準備播放");
                 };
