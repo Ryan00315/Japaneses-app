@@ -1536,7 +1536,12 @@
             window.showToast("MP3 支援：" + testAudio.canPlayType("audio/mpeg"));
         
             testAudio.onerror = () => {
-                window.showToast("新播放器載入失敗，錯誤碼：" + testAudio.error?.code);
+                window.showToast(
+                    "錯誤碼：" + testAudio.error?.code +
+                    "｜網址：" + testAudio.currentSrc.substring(0, 100) +
+                    "｜狀態：" + testAudio.networkState +
+                    "｜媒體：" + testAudio.readyState
+                );
             };
         
             testAudio.play().catch(e => {
