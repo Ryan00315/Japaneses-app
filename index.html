@@ -1529,40 +1529,18 @@
 
         window.speakAction = (t) => {
             if (!t) return;
-
-            globalAudio.pause();
-            globalAudio.currentTime = 0; 
-            
-            if (navigator.onLine) {
-                globalAudio.pause();
-                globalAudio.removeAttribute('src');
-                globalAudio.load();
-                
-                globalAudio.src = "https://translate.google.com/translate_tts?ie=UTF-8&tl=ja&client=tw-ob&r=0.8&q=こんにちは";
-                window.showToast("目前音訊：" + globalAudio.src.slice(-30));
-                window.showToast("音訊網址已設定：" + globalAudio.src.substring(0, 80));
-                globalAudio.load();
-                                
-                globalAudio.onloadeddata = () => {
-                    window.showToast("音訊已載入，準備播放");
-                };
-                
-                globalAudio.onerror = () => {
-                    window.showToast(
-                        "錯誤碼：" + globalAudio.error?.code +
-                        "｜網址：" + globalAudio.currentSrc.substring(0, 100) +
-                        "｜狀態：" + globalAudio.networkState +
-                        "｜媒體：" + globalAudio.readyState
-                    );
-                };
-                
-                globalAudio.play().catch(e => {
-                    window.showToast("播放錯誤：" + e.name + " / " + e.message);
-                    window.fallbackToNativeSpeech(t, 'ja-JP', 0.6);
-                });
-            } else {
-                window.fallbackToNativeSpeech(t, 'ja-JP', 0.6);
-            }
+        
+            const url = "https://translate.google.com/translate_tts?ie=UTF-8&tl=ja&client=tw-ob&r=0.8&q=こんにちは";
+        
+            const testAudio = new Audio(url);
+        
+            testAudio.onerror = () => {
+                window.showToast("新播放器載入失敗，錯誤碼：" + testAudio.error?.code);
+            };
+        
+            testAudio.play().catch(e => {
+                window.showToast("新播放器播放失敗：" + e.name + " / " + e.message);
+            });
         };
 
         // 使用 HTML Audio 播放整批閱讀，讓日文與中文共用同一個音訊通道
